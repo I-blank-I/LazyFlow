@@ -773,7 +773,7 @@ function exportAs(filename){
   const v2n={};let cnt=0;
   data.legend.forEach(l=>{const ev=escapeHtmlEntities(l.value);if(hiddenValues.has(ev))return;v2n[l.value]={name:`val_${cnt++}`,source_index:l.source_index,source_location:l.source_location||''};});
   function j2b(loc){return loc.replace(/^body:json:/,'').split('.').map(s=>`['${s}']`).join('');}
-  const steps=data.pairs.map(p=>{
+  const requests=data.pairs.map(p=>{
     const extr=[],seen=new Set();
     Object.entries(v2n).forEach(([val,info])=>{
       if((info.source_index??-1)!==p.index||seen.has(val))return;
@@ -788,7 +788,7 @@ function exportAs(filename){
     if(!rr.includes('\r\n\r\n')) rr=rr.trimEnd()+'\r\n\r\n';
     return{name:`step${p.index+1}`,rawRequest:rr,authExtraction:null,extractions:extr};
   });
-  const out={flowName:'LazyFlow',steps};
+  const out={flowName:'LazyFlow',requests};
   const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
 }
